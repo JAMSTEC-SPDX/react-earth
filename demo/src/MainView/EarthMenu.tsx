@@ -10,9 +10,13 @@ import type { ColorScaleBounds } from "@jamstec-spdx/react-earth";
 import { useNavigate } from "react-router-dom";
 
 import ColorScale from "./ColorScale";
-import type { Config, CustomFile, FieldType } from "./types";
-import { ErrorModal, UploadFileModal } from "./UploadCustomFileModals";
-import { isValidRawData } from "./utils/utils";
+import type { Config, CustomFile, FieldType, ParsedNetCDF } from "./types";
+import {
+  ErrorModal,
+  UploadGRIBModal,
+  UploadNetCDFModal,
+} from "./UploadCustomFileModals";
+import readNetCDF from "./utils/readNetCDF";
 
 type MenuRowProps<T extends string> = {
   setting: string;
@@ -81,10 +85,13 @@ const EarthMenu = ({
 
   const [open, setOpen] = useState(false);
 
-  const [showUploadFileModal, setShowUploadFileModal] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const tmpCustomFileRef = useRef<File | null>(null);
+
+  const [showUploadGRIBModal, setShowUploadGRIBModal] = useState(false);
+  const [showUploadNetCDFModal, setShowUploadNetCDFModal] = useState(false);
+  const [parsedNetCDF, setParsedNetCDF] = useState<ParsedNetCDF | null>(null);
 
   const isMainMenu =
     (config.projection === "ortho" && !isSecondary) ||
@@ -116,16 +123,43 @@ const EarthMenu = ({
     setOpen(!open);
   };
 
-  const handleCustomFileUpload = async (fieldType: FieldType) => {
-    const file = tmpCustomFileRef.current;
-    if (!file) throw new Error("No file found.");
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    tmpCustomFileRef.current = file;
+
+    const extension = file.name.split(".").pop()?.toLowerCase();
+
     try {
-      const fileContent = await file.text();
-      const data = JSON.parse(fileContent);
+      switch (extension) {
+        case "nc": {
+          const parsed = await readNetCDF(file);
+          setParsedNetCDF(parsed);
+          setShowUploadNetCDFModal(true);
+          break;
+        }
 
-      if (!isValidRawData(data, fieldType)) throw new Error("Invalid file");
+        case "json": {
+          setShowUploadGRIBModal(true);
+          break;
+        }
 
-      const customFile: CustomFile = { data, dataType: fieldType };
+        default:
+          throw new Error(`Unsupported file format: .${extension}`);
+      }
+    } catch (error) {
+      console.error("File loading error:", error);
+      setShowErrorModal(true);
+    }
+
+    // Reset input to allow selecting the same file again
+    e.target.value = "";
+  };
+
+  const handleCustomFileUpload = async (customFile: CustomFile) => {
+    try {
       uploadCustomFile(customFile);
       setConfig((prev) => ({ ...prev, [paramKey]: "custom_dataset" }));
       updateData("custom_dataset", customFile);
@@ -192,12 +226,9 @@ const EarthMenu = ({
               <input
                 ref={inputRef}
                 type="file"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const file = e.target.files?.[0];
-                  tmpCustomFileRef.current = file ?? null;
-                  if (file) setShowUploadFileModal(true);
-                }}
+                onChange={handleFileChange}
                 style={{ display: "none" }}
+                accept=".nc,.json"
               />
               {customFile ? "Load new custom data" : "Load custom data"}
             </button>
@@ -222,13 +253,26 @@ const EarthMenu = ({
         react-earth
       </button>
 
-      {showUploadFileModal && (
-        <UploadFileModal
+      {showUploadGRIBModal && (
+        <UploadGRIBModal
           onClose={() => {
-            setShowUploadFileModal(false);
+            setShowUploadGRIBModal(false);
             tmpCustomFileRef.current = null;
           }}
-          onSelect={handleCustomFileUpload}
+          onSubmit={handleCustomFileUpload}
+          tmpCustomFileRef={tmpCustomFileRef}
+        />
+      )}
+
+      {showUploadNetCDFModal && parsedNetCDF && (
+        <UploadNetCDFModal
+          onClose={() => {
+            setShowUploadNetCDFModal(false);
+            setParsedNetCDF(null);
+            tmpCustomFileRef.current = null;
+          }}
+          onSubmit={handleCustomFileUpload}
+          parsedNetCDF={parsedNetCDF}
         />
       )}
 

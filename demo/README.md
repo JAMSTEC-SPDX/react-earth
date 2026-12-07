@@ -54,6 +54,17 @@ cp earth-topo*.json <earth-git-repository>/public/data/
 
 Keep in mind that additional datasets can also be integrated, such as rivers, lakes, or country boundaries, depending on your visualization needs.
 
+## NetCDF WASM
+
+The `@earthyscience/netcdf4-wasm` package requires its WASM binary
+to be served as a static asset.
+
+Since the package does not currently resolve the WASM file correctly
+with Vite, the binary is copied from `node_modules` to `public/`
+during installation.
+
+This is handled automatically by the `postinstall` script.
+
 ## Notes
 
 This demo is intentionally simple and focuses on clarity over completeness. It is designed as a starting point rather than a full-featured implementation, giving you a clean foundation to build upon and adapt to your own use cases.
