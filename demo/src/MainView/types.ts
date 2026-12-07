@@ -55,12 +55,14 @@ export type RawData = {
 }[];
 
 type ExtendedOverlayToolB<T> = OverlayToolBox<T> & {
+  type: "scalar" | "vector";
   dataType: FieldType;
   getScalarForOverlay: (λ: number, φ: number) => number | null;
 };
 
 export type ExtendedOverlayToolBox =
-  ExtendedOverlayToolB<number> | ExtendedOverlayToolB<Vector>;
+  | (ExtendedOverlayToolB<number> & { type: "scalar" })
+  | (ExtendedOverlayToolB<Vector> & { type: "vector" });
 
 export type ExtendedMarker = Marker & { type: FieldType } & (
     | {

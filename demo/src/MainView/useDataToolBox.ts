@@ -72,6 +72,7 @@ function parseRawData(
     });
 
     return {
+      type: "scalar",
       grid,
       dataType: fieldType,
       overlayData: data,
@@ -99,6 +100,7 @@ function parseRawData(
   const interpolate = interpolateVectorField(json);
 
   return {
+    type: "vector",
     grid,
     dataType: fieldType,
     overlayData,
@@ -151,12 +153,10 @@ export default function useDataToolBox(
       overlayToolBoxRef.current = overlayData;
 
       const dataType =
-        param === "custom_dataset"
-          ? customFile?.dataType
-          : overlayData?.dataType;
+        param === "custom_dataset" ? customFile?.dataType : param;
 
       streamInterpolateRef.current =
-        dataType === "wind" && overlayData
+        overlayData?.type == "vector"
           ? (overlayData.interpolate as VectorInterpolate)
           : null;
 
