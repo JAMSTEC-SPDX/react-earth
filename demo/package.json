@@ -6,9 +6,12 @@
   "scripts": {
     "start": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "copy:netcdf-wasm": "cp ../node_modules/@earthyscience/netcdf4-wasm/dist/netcdf4-wasm.wasm public/netcdf4-wasm.wasm",
+    "postinstall": "npm run copy:netcdf-wasm"
   },
   "dependencies": {
+    "@earthyscience/netcdf4-wasm": "^0.4.0",
     "@jamstec-spdx/react-earth": "*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,3 +1,4 @@
+import type NetCDF4 from "@earthyscience/netcdf4-wasm";
 import type {
   GridParams,
   Marker,
@@ -70,7 +71,49 @@ export type ExtendedMarker = Marker & { type: FieldType } & (
     | { isScalar: false; type: "wind"; value: Vector | null }
   );
 
+// ******************
+// * Custom files   *
+// ******************
+
 export type CustomFile = {
   data: RawData;
   dataType: FieldType;
+};
+
+export type NetCDFDimension = {
+  name: string;
+  size: number;
+};
+
+export type NetCDFVariable = {
+  name: string;
+  dimensions: string[];
+  shape: number[];
+  attributes: Record<string, unknown>;
+  unit: string;
+  longName?: string;
+};
+
+export type NetCDFTimeStep = {
+  index: number;
+  value: number;
+  label: string;
+};
+
+export type NetCDFMetadata = {
+  fileName: string;
+  dimensions: { name: string; size: number }[];
+  variables: NetCDFVariable[];
+
+  lon: number[];
+  lat: number[];
+
+  time?: NetCDFTimeStep[];
+  timeUnits?: string;
+  timeCalendar?: string;
+};
+
+export type ParsedNetCDF = {
+  metadata: NetCDFMetadata;
+  dataset: Awaited<ReturnType<typeof NetCDF4.fromBlobLazy>>;
 };

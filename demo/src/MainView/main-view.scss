@@ -306,3 +306,65 @@
   padding: 3px 6px;
   margin-inline: 4px;
 }
+
+.upload-custom-file-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+
+  p {
+    margin-block: 0 4px;
+  }
+
+  .row-container {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  button {
+    padding: 3px 6px;
+
+    &.selected {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid #38bdf8;
+      border-radius: 4px;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+      font-weight: 600;
+    }
+  }
+
+  .action-button {
+    color: #cccccc;
+    background: none;
+    border: 1px solid #cccccc;
+    border-radius: 2px;
+    font-size: 14px;
+    margin-right: 10px;
+    transition: all 0.2s ease-in-out;
+
+    &:hover:not(:disabled) {
+      cursor: pointer;
+      background-color: #2a2a2a;
+      color: white;
+      border-color: white;
+    }
+
+    &:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.7;
+    }
+
+    /* Prevent hover effects on disabled buttons */
+    :disabled:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.3);
+      box-shadow: none;
+    }
+  }
+}

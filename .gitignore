@@ -2,3 +2,4 @@ node_modules
 dist
 
 demo/public/custom_data
+demo/public/netcdf4-wasm.wasm
