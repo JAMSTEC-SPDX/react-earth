@@ -374,11 +374,12 @@ function DemoSection() {
             <div className="data-description">
               <div className="data-title">
                 <span className="material-symbols-outlined">description</span>
-                <h3>Expected data format: GRIB-like JSON</h3>
+                <h3>Expected data format: netCDF or GRIB-like JSON</h3>
               </div>
 
               <p>
-                Your JSON files must contain a header (grid dimensions,
+                NetCDF files must have a regular grid and at least one variable
+                whereas JSON files must contain a header (grid dimensions,
                 coordinates and resolution) and a data array (numerical values).
               </p>
             </div>
