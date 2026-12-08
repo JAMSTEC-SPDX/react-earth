@@ -6,17 +6,17 @@ import {
   type RGBAColor,
 } from "@jamstec-spdx/react-earth";
 
-import type { FieldType, Unit } from "../types";
+import type { Variable, Unit } from "../types";
 import { linearInterpolate } from "./maths";
 
-export function isScalar(fieldType: FieldType) {
-  switch (fieldType) {
+export function isScalar(variable: Variable) {
+  switch (variable) {
     case "wind":
       return false;
     case "temperature":
       return true;
     default:
-      throw new Error(`Field type ${fieldType} not handled`);
+      throw new Error(`Field type ${variable} not handled`);
   }
 }
 

@@ -22,7 +22,7 @@ import {
 import type {
   CustomFile,
   ExtendedOverlayToolBox,
-  FieldType,
+  Variable,
   RawData,
 } from "./types";
 import { getColorScale } from "./utils/fieldTypes";
@@ -125,7 +125,7 @@ export default function useDataToolBox(
   const [error, setError] = useState(false);
 
   const updateData = useCallback(
-    async (param: FieldType | "custom_dataset", customFile?: CustomFile) => {
+    async (param: Variable | "custom_dataset", customFile?: CustomFile) => {
       let overlayData: ExtendedOverlayToolBox | null = null;
       let colorScaleTheme: ColorScaleTheme = "blue-green";
       let colorScaleBounds: ColorScaleBounds = {

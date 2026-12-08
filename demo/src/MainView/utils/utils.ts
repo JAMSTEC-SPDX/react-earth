@@ -6,7 +6,7 @@ import type {
   ExtendedMarker,
   ColorScaleBoundsInput,
   ExtendedOverlayToolBox,
-  FieldType,
+  Variable,
   RawData,
 } from "../types";
 import { isScalar } from "./fieldTypes";
@@ -64,11 +64,11 @@ export function colorScaleBoundToInputs(
 
 export function isValidRawData(
   value: unknown,
-  fieldType: FieldType,
+  variable: Variable,
 ): value is RawData {
   if (!Array.isArray(value)) return false;
 
-  const expectedLength = isScalar(fieldType) ? 1 : 2;
+  const expectedLength = isScalar(variable) ? 1 : 2;
   if (value.length !== expectedLength) return false;
 
   return value.every((item) => {
