@@ -48,22 +48,36 @@ const Modal = ({
   );
 };
 
-export const ErrorModal = ({ onClose }: ModalProps) => (
+export const ErrorModal = ({
+  error,
+  onClose,
+}: ModalProps & { error: "GRIB" | "netCDF" }) => (
   <Modal onClose={onClose}>
     <h2>Invalid file</h2>
 
-    <p>
-      The uploaded file does not follow the expected{" "}
-      <a href="https://en.wikipedia.org/wiki/GRIB" target="_blank">
-        GRIB
-      </a>{" "}
-      format. Please refer to the documentation for the correct structure.
-    </p>
+    {error == "GRIB" ? (
+      <>
+        <p>
+          The uploaded file does not follow the expected{" "}
+          <a href="https://en.wikipedia.org/wiki/GRIB" target="_blank">
+            GRIB
+          </a>{" "}
+          format. Please refer to the documentation for the correct structure.
+        </p>
 
-    <p>
-      For vector variables (wind), the file must include both components of the
-      vector.
-    </p>
+        <p>
+          For vector variables (wind), the file must include both components of
+          the vector.
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          Only netCDF files with at least 1 variable and regular grid are
+          accepted.
+        </p>
+      </>
+    )}
   </Modal>
 );
 
@@ -71,6 +85,7 @@ const VARIABLES: Variable[] = ["wind", "temperature"];
 
 type UploadFileModalProps = ModalProps & {
   onSubmit: (customFile: CustomFile) => void;
+  showErrorModal: () => void;
 };
 
 type UploadGRIBModalProps = UploadFileModalProps & {
@@ -80,22 +95,28 @@ type UploadGRIBModalProps = UploadFileModalProps & {
 export const UploadGRIBModal = ({
   onClose,
   onSubmit,
+  showErrorModal,
   tmpCustomFileRef,
 }: UploadGRIBModalProps) => {
   const handleSelect = async (variable: Variable) => {
-    const file = tmpCustomFileRef.current;
-    if (!file) throw new Error("No file found.");
-    const fileContent = await file.text();
-    const data = JSON.parse(fileContent);
+    try {
+      const file = tmpCustomFileRef.current;
+      if (!file) throw new Error("No file found.");
+      const fileContent = await file.text();
+      const data = JSON.parse(fileContent);
 
-    if (!isValidRawData(data, variable)) throw new Error("Invalid file");
+      if (!isValidRawData(data, variable)) throw new Error("Invalid file");
 
-    const customFile: CustomFile = {
-      data,
-      unit: variable == "temperature" ? "°C" : "m/s",
-      colorScaleTheme: variable == "temperature" ? "blue-red" : "blue-green",
-    };
-    onSubmit(customFile);
+      const customFile: CustomFile = {
+        data,
+        unit: variable == "temperature" ? "°C" : "m/s",
+        colorScaleTheme: variable == "temperature" ? "blue-red" : "blue-green",
+      };
+      onSubmit(customFile);
+    } catch (e) {
+      console.error(e);
+      showErrorModal();
+    }
 
     onClose();
   };
@@ -126,6 +147,7 @@ type UploadNetCDFModalProps = UploadFileModalProps & {
 export const UploadNetCDFModal = ({
   onClose,
   onSubmit,
+  showErrorModal,
   parsedNetCDF,
 }: UploadNetCDFModalProps) => {
   const [variable, setVariable] = useState<string>();
@@ -167,34 +189,39 @@ export const UploadNetCDFModal = ({
   }, [parsedNetCDF, variable]);
 
   const handleSelect = async () => {
-    if (!variable || !colorScaleTheme) return;
+    try {
+      if (!variable || !colorScaleTheme) return;
 
-    const selectedTimeStep = timeSteps.find(
-      (time) =>
-        Number(time.label.slice(0, 4)) === year &&
-        Number(time.label.slice(5, 7)) === month,
-    );
+      const selectedTimeStep = timeSteps.find(
+        (time) =>
+          Number(time.label.slice(0, 4)) === year &&
+          Number(time.label.slice(5, 7)) === month,
+      );
 
-    const rawData = await readNetCDFVariable(
-      parsedNetCDF,
-      variable,
-      selectedTimeStep?.index,
-    );
+      const rawData = await readNetCDFVariable(
+        parsedNetCDF,
+        variable,
+        selectedTimeStep?.index,
+      );
 
-    const selectedVariable = parsedNetCDF.metadata.variables.find(
-      (v) => v.name === variable,
-    );
+      const selectedVariable = parsedNetCDF.metadata.variables.find(
+        (v) => v.name === variable,
+      );
 
-    if (!selectedVariable)
-      throw new Error("No corresponding variable found in the netCDF file.");
+      if (!selectedVariable)
+        throw new Error("No corresponding variable found in the netCDF file.");
 
-    const customFile: CustomFile = {
-      data: rawData,
-      unit: selectedVariable.unit,
-      colorScaleTheme,
-    };
+      const customFile: CustomFile = {
+        data: rawData,
+        unit: selectedVariable.unit,
+        colorScaleTheme,
+      };
 
-    onSubmit(customFile);
+      onSubmit(customFile);
+    } catch (e) {
+      console.error(e);
+      showErrorModal();
+    }
     onClose();
   };
 
