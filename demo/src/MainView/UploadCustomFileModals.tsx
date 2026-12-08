@@ -6,12 +6,12 @@ import {
   type RefObject,
 } from "react";
 
+import type { ColorScaleTheme } from "@jamstec-spdx/react-earth";
 import { createPortal } from "react-dom";
 
-import type { CustomFile, FieldType, ParsedNetCDF } from "./types";
+import type { CustomFile, Variable, ParsedNetCDF } from "./types";
 import { readNetCDFVariable } from "./utils/readNetCDFVariable";
 import { isValidRawData } from "./utils/utils";
-import type { ColorScaleTheme } from "@jamstec-spdx/react-earth";
 
 type ModalProps = {
   onClose: () => void;
@@ -67,7 +67,7 @@ export const ErrorModal = ({ onClose }: ModalProps) => (
   </Modal>
 );
 
-const FIELD_TYPES: FieldType[] = ["wind", "temperature"];
+const VARIABLES: Variable[] = ["wind", "temperature"];
 
 type UploadFileModalProps = ModalProps & {
   onSubmit: (customFile: CustomFile) => void;
@@ -82,18 +82,18 @@ export const UploadGRIBModal = ({
   onSubmit,
   tmpCustomFileRef,
 }: UploadGRIBModalProps) => {
-  const handleSelect = async (fieldType: FieldType) => {
+  const handleSelect = async (variable: Variable) => {
     const file = tmpCustomFileRef.current;
     if (!file) throw new Error("No file found.");
     const fileContent = await file.text();
     const data = JSON.parse(fileContent);
 
-    if (!isValidRawData(data, fieldType)) throw new Error("Invalid file");
+    if (!isValidRawData(data, variable)) throw new Error("Invalid file");
 
     const customFile: CustomFile = {
       data,
-      unit: fieldType == "temperature" ? "°C" : "m/s",
-      colorScaleTheme: fieldType == "temperature" ? "blue-red" : "blue-green",
+      unit: variable == "temperature" ? "°C" : "m/s",
+      colorScaleTheme: variable == "temperature" ? "blue-red" : "blue-green",
     };
     onSubmit(customFile);
 
@@ -104,13 +104,13 @@ export const UploadGRIBModal = ({
     <Modal onClose={onClose}>
       <p>What variable does this file contain?</p>
 
-      {FIELD_TYPES.map((fieldType) => (
+      {VARIABLES.map((variable) => (
         <button
-          key={fieldType}
+          key={variable}
           className="action-button modal-button"
-          onClick={() => handleSelect(fieldType)}
+          onClick={() => handleSelect(variable)}
         >
-          {fieldType}
+          {variable}
         </button>
       ))}
     </Modal>

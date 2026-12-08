@@ -11,7 +11,7 @@ import type { ColorScaleTheme } from "@jamstec-spdx/react-earth/src/types";
 import { useNavigate } from "react-router-dom";
 
 import ColorScale from "./ColorScale";
-import type { Config, CustomFile, FieldType, ParsedNetCDF } from "./types";
+import type { Config, CustomFile, Variable, ParsedNetCDF } from "./types";
 import {
   ErrorModal,
   UploadGRIBModal,
@@ -63,7 +63,7 @@ type EarthMenuProps = {
   setConfig: Dispatch<SetStateAction<Config>>;
   uploadCustomFile: (customFile: CustomFile) => void;
   updateData: (
-    param: FieldType | "custom_dataset",
+    param: Variable | "custom_dataset",
     customFile?: CustomFile,
   ) => Promise<void>;
   updateColorScale: (newColorScaleBounds: ColorScaleBounds) => void;
@@ -117,7 +117,7 @@ const EarthMenu = ({
       (customFile
         ? ["wind", "temperature", "custom_dataset", "invalid_dataset"]
         : ["wind", "temperature", "invalid_dataset"]) as (
-        FieldType | "custom_dataset"
+        Variable | "custom_dataset"
       )[],
     [customFile],
   );

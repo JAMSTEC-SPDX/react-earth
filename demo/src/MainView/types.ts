@@ -10,8 +10,8 @@ import type {
 
 export type Config = {
   projection: Projection;
-  param1: FieldType | "custom_dataset";
-  param2: FieldType | "custom_dataset";
+  param1: Variable | "custom_dataset";
+  param2: Variable | "custom_dataset";
   compareMode: boolean;
 };
 
@@ -29,7 +29,7 @@ export type ColorScaleBoundsInput = {
 // * Data types     *
 // ******************
 
-export type FieldType = "wind" | "temperature" | "invalid_dataset";
+export type Variable = "wind" | "temperature" | "invalid_dataset";
 
 /**
  * Raw gridded meteorological data derived from a GRIB dataset.
