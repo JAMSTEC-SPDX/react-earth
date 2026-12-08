@@ -59,6 +59,7 @@ function interpolateVectorField(json: RawData) {
 function parseRawData(
   json: RawData,
   fieldType: FieldType,
+  unit: string,
 ): ExtendedOverlayToolBox {
   const grid = json[0].header;
 
@@ -74,6 +75,7 @@ function parseRawData(
     return {
       type: "scalar",
       grid,
+      unit,
       dataType: fieldType,
       overlayData: data,
       getScalarForOverlay: (λ: number, φ: number) => interpolate(λ, φ),
@@ -102,6 +104,7 @@ function parseRawData(
   return {
     type: "vector",
     grid,
+    unit,
     dataType: fieldType,
     overlayData,
     getScalarForOverlay: (λ: number, φ: number) => {
@@ -134,7 +137,11 @@ export default function useDataToolBox(
 
       if (param === "custom_dataset") {
         if (customFile) {
-          overlayData = parseRawData(customFile.data, customFile.dataType);
+          overlayData = parseRawData(
+            customFile.data,
+            customFile.dataType,
+            customFile.unit,
+          );
         }
       } else {
         try {
@@ -144,7 +151,9 @@ export default function useDataToolBox(
           if (!res.ok) throw new Error(`Failed to load file: ${filename}`);
           const rawData = await res.json();
 
-          overlayData = parseRawData(rawData, param);
+          const unit = param == "temperature" ? "°C" : "m/s";
+
+          overlayData = parseRawData(rawData, param, unit);
         } catch (e) {
           console.error(e);
         }

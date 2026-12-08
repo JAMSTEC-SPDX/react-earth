@@ -14,6 +14,7 @@ import { roundToDecimal, linearInterpolate } from "./utils/maths";
 import { colorScaleBoundToInputs, useDebounceFunc } from "./utils/utils";
 
 type ColorScaleProps = {
+  unit: string;
   fieldType: FieldType;
   colorScaleBounds: ColorScaleBounds;
   updateColorScale: (
@@ -23,6 +24,7 @@ type ColorScaleProps = {
 };
 
 const ColorScale = ({
+  unit,
   fieldType,
   colorScaleBounds,
   updateColorScale,
@@ -97,9 +99,7 @@ const ColorScale = ({
             value={tmpColorScaleBounds.lowerBound}
             onChange={(e) => handleColorScaleBoundChange(e, "lowerBound")}
           />
-          <span className="color-scale-input-unit">
-            {getUnit(fieldType).label}
-          </span>
+          <span className="color-scale-input-unit">{getUnit(unit).label}</span>
         </div>
         <canvas ref={colorScaleRef} style={{ height: "22.5px" }} />
         <div className="color-scale-input-container">
@@ -109,9 +109,7 @@ const ColorScale = ({
             value={tmpColorScaleBounds.upperBound}
             onChange={(e) => handleColorScaleBoundChange(e, "upperBound")}
           />
-          <span className="color-scale-input-unit">
-            {getUnit(fieldType).label}
-          </span>
+          <span className="color-scale-input-unit">{getUnit(unit).label}</span>
         </div>
       </div>
     </div>

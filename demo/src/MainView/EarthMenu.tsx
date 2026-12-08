@@ -109,6 +109,15 @@ const EarthMenu = ({
     return param;
   }, [paramKey, config, customFile]);
 
+  const unit = useMemo(() => {
+    const param = config[paramKey];
+    if (param !== "custom_dataset")
+      return param == "temperature" ? "°C" : "m/s";
+
+    if (!customFile) throw new Error("No custom file detected");
+    return customFile.unit;
+  }, [paramKey, config, customFile]);
+
   const paramOptions = useMemo(
     () =>
       (customFile
@@ -187,6 +196,7 @@ const EarthMenu = ({
         />
         {fieldType !== "invalid_dataset" && validConfig && (
           <ColorScale
+            unit={unit}
             fieldType={fieldType}
             colorScaleBounds={colorScaleBounds}
             updateColorScale={updateColorScale}

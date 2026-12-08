@@ -51,26 +51,24 @@ export function getColorScale(
   return getSegmentedColorScaleFunction(colorSegments);
 }
 
-export function getUnit(fieldType: FieldType): Unit {
-  switch (fieldType) {
-    case "wind":
+export function getUnit(unit: string): Unit {
+  switch (unit) {
+    case "m/s":
       return {
         label: "m/s",
-        conversion: function (x: number) {
-          return x;
-        },
         precision: 2,
       };
-    case "temperature":
+    case "degC":
+    case "°C":
       return {
         label: "°C",
-        conversion: function (x: number) {
-          return x;
-        },
         precision: 1,
       };
     default:
-      throw new Error(`Field type ${fieldType} not handled`);
+      return {
+        label: unit,
+        precision: 1,
+      };
   }
 }
 
