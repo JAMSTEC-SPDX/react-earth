@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import type { CustomFile, FieldType, ParsedNetCDF } from "./types";
 import { readNetCDFVariable } from "./utils/readNetCDFVariable";
 import { isValidRawData } from "./utils/utils";
+import type { ColorScaleTheme } from "@jamstec-spdx/react-earth";
 
 type ModalProps = {
   onClose: () => void;
@@ -91,7 +92,6 @@ export const UploadGRIBModal = ({
 
     const customFile: CustomFile = {
       data,
-      dataType: fieldType,
       unit: fieldType == "temperature" ? "°C" : "m/s",
       colorScaleTheme: fieldType == "temperature" ? "blue-red" : "blue-green",
     };
@@ -117,6 +117,8 @@ export const UploadGRIBModal = ({
   );
 };
 
+const COLOR_SCALE_THEMES: ColorScaleTheme[] = ["blue-green", "blue-red"];
+
 type UploadNetCDFModalProps = UploadFileModalProps & {
   parsedNetCDF: ParsedNetCDF;
 };
@@ -127,7 +129,7 @@ export const UploadNetCDFModal = ({
   parsedNetCDF,
 }: UploadNetCDFModalProps) => {
   const [variable, setVariable] = useState<string>();
-  const [colorScale, setColorScale] = useState<FieldType>();
+  const [colorScaleTheme, setColorScaleTheme] = useState<ColorScaleTheme>();
 
   const [year, setYear] = useState<number>();
   const [month, setMonth] = useState<number>();
@@ -165,7 +167,7 @@ export const UploadNetCDFModal = ({
   }, [parsedNetCDF, variable]);
 
   const handleSelect = async () => {
-    if (!variable || !colorScale) return;
+    if (!variable || !colorScaleTheme) return;
 
     const selectedTimeStep = timeSteps.find(
       (time) =>
@@ -188,9 +190,8 @@ export const UploadNetCDFModal = ({
 
     const customFile: CustomFile = {
       data: rawData,
-      dataType: colorScale,
       unit: selectedVariable.unit,
-      colorScaleTheme: colorScale == "temperature" ? "blue-red" : "blue-green",
+      colorScaleTheme,
     };
 
     onSubmit(customFile);
@@ -275,13 +276,13 @@ export const UploadNetCDFModal = ({
         <p>What color scale should be used?</p>
 
         <div className="row-container">
-          {FIELD_TYPES.map((fieldType) => (
+          {COLOR_SCALE_THEMES.map((theme) => (
             <button
-              key={fieldType}
-              className={colorScale === fieldType ? "selected" : ""}
-              onClick={() => setColorScale(fieldType)}
+              key={theme}
+              className={colorScaleTheme === theme ? "selected" : ""}
+              onClick={() => setColorScaleTheme(theme)}
             >
-              {fieldType}
+              {theme}
             </button>
           ))}
         </div>
@@ -290,7 +291,7 @@ export const UploadNetCDFModal = ({
       <button
         className="action-button modal-button"
         disabled={
-          !colorScale ||
+          !colorScaleTheme ||
           !variable ||
           (hasTimeDimension && (year === undefined || month == undefined))
         }

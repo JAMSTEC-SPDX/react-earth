@@ -54,7 +54,7 @@ const MarkerPanel = ({ marker, removeMarker }: MarkerPanelProps) => {
         </button>
       </div>
       <span>
-        {marker.isScalar
+        {marker.type == "scalar"
           ? formatScalar(marker.value, unit)
           : formatVector(marker.value, unit)}{" "}
         {unit.label}

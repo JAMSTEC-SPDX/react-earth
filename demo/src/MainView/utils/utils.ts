@@ -35,21 +35,19 @@ export function getMarkerData(
 ): ExtendedMarker | undefined {
   if (!overlayToolBox) return undefined;
 
-  const { dataType, getScalarForOverlay, interpolate } = overlayToolBox;
-  if (dataType == "invalid_dataset") return undefined;
+  const { type, getScalarForOverlay, interpolate } = overlayToolBox;
 
   return {
     lon: λ,
     lat: φ,
     unit: overlayToolBox.unit,
-    ...(dataType === "temperature"
+    ...(type === "scalar"
       ? {
-          isScalar: true,
+          type,
           value: getScalarForOverlay(λ, φ) || 0,
         }
       : {
-          isScalar: false,
-          type: dataType,
+          type,
           value: interpolate(λ, φ) as Vector | null,
         }),
   };

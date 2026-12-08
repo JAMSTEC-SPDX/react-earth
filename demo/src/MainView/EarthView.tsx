@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useState,
   type Dispatch,
   type SetStateAction,
@@ -57,13 +56,6 @@ const EarthView = ({
     getColorScale(colorScaleTheme, colorScaleBounds),
   );
 
-  const param = useMemo(() => {
-    const param = config[!isSecondary ? "param1" : "param2"];
-    if (param === "custom_dataset") return customFile?.dataType ?? "wind";
-    if (param === "invalid_dataset") return "wind";
-    return param;
-  }, [isSecondary, config, customFile]);
-
   const {
     overlayVersion,
     overlayToolBoxRef,
@@ -74,6 +66,7 @@ const EarthView = ({
   } = useDataToolBox(setColorScaleTheme, setColorScaleBounds, setGetColor);
 
   useEffect(() => {
+    const param = config[!isSecondary ? "param1" : "param2"];
     updateData(param);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
