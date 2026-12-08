@@ -221,110 +221,6 @@ function PrinciplesSection() {
   );
 }
 
-function GettingStartedSection() {
-  // const steps = [
-  //   [
-  //     "01",
-  //     "Prepare your data",
-  //     "Prepare the spatial dataset in a structure compatible with the library.",
-  //   ],
-  //   [
-  //     "02",
-  //     "Configure the visualization",
-  //     "Choose the visualization settings and define how scalar values should be mapped to colors.",
-  //   ],
-  //   [
-  //     "03",
-  //     "Pass data to react-earth",
-  //     "Provide the data and configuration to the Earth component through its props.",
-  //   ],
-  //   [
-  //     "04",
-  //     "Explore the globe",
-  //     "Use the interactive globe to explore the geographical distribution of your data.",
-  //   ],
-  // ];
-  return (
-    <section className="getting-started-section" id="getting-started">
-      <div className="container">
-        <SectionHeading
-          number="03"
-          label="Getting started (developers)"
-          title="Add an interactive globe to your own frontend application."
-          subtitle="Install the package and use the Earth component in your project."
-        />
-        {/* <div className="card-grid grid-4 workflow">
-          {steps.map(([number, title, description]) => (
-            <article className="step-card" key={number}>
-              <span className="step-number tone-text">STEP {number}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div> */}
-        <div className="code-stack">
-          <CodeBlock title="1. Install the npm package" code={installCommand} />
-          <CodeBlock
-            title="2. Import and mount the component"
-            code={usageCode}
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ComponentSection() {
-  const items = [
-    [
-      "<Earth />",
-      "Main React component",
-      "The component used to render the interactive globe. It receives the visualization configuration and the data to display.",
-    ],
-    [
-      "GlobeController",
-      "Globe interaction",
-      "A controller instance passed to the Earth component to manage globe interaction.",
-    ],
-    [
-      "overlayToolBox",
-      "Visualization data",
-      "The data supplied to the component for the spatial visualization.",
-    ],
-    [
-      "getColor(value)",
-      "Value-to-color mapping",
-      "A function supplied by the application to define how scalar values are translated into colors.",
-    ],
-  ];
-  return (
-    <section className="section-alt api-section" id="component-api">
-      <div className="container">
-        <SectionHeading
-          number="04"
-          label="Understanding the component"
-          title="Separating data, visualization, and interaction."
-        >
-          react-earth provides a React component and related configuration
-          properties that let an application supply spatial data and define how
-          it should be represented.
-        </SectionHeading>
-        <div className="card-grid grid-2 api-grid">
-          {items.map(([code, title, description]) => (
-            <article className="api-card" key={code}>
-              <div className="api-top">
-                <code className="tone-text">{code}</code>
-              </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function DemoSection() {
   const principles = [
     {
@@ -424,6 +320,79 @@ function DemoSection() {
             version of React Earth to access more configuration options and
             integrate it into your own projects (see next section).
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GettingStartedSection() {
+  return (
+    <section className="getting-started-section" id="getting-started">
+      <div className="container">
+        <SectionHeading
+          number="03"
+          label="Getting started (developers)"
+          title="Add an interactive globe to your own frontend application."
+          subtitle="Install the package and use the Earth component in your project."
+        />
+        <div className="code-stack">
+          <CodeBlock title="1. Install the npm package" code={installCommand} />
+          <CodeBlock
+            title="2. Import and mount the component"
+            code={usageCode}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ComponentSection() {
+  const items = [
+    [
+      "<Earth />",
+      "Main React component",
+      "The component used to render the interactive globe. It receives the visualization configuration and the data to display.",
+    ],
+    [
+      "GlobeController",
+      "Globe interaction",
+      "A controller instance passed to the Earth component to manage globe interaction.",
+    ],
+    [
+      "overlayToolBox",
+      "Visualization data",
+      "The data supplied to the component for the spatial visualization.",
+    ],
+    [
+      "getColor(value)",
+      "Value-to-color mapping",
+      "A function supplied by the application to define how scalar values are translated into colors.",
+    ],
+  ];
+  return (
+    <section className="section-alt api-section" id="component-api">
+      <div className="container">
+        <SectionHeading
+          number="04"
+          label="Understanding the component"
+          title="Separating data, visualization, and interaction."
+        >
+          react-earth provides a React component and related configuration
+          properties that let an application supply spatial data and define how
+          it should be represented.
+        </SectionHeading>
+        <div className="card-grid grid-2 api-grid">
+          {items.map(([code, title, description]) => (
+            <article className="api-card" key={code}>
+              <div className="api-top">
+                <code className="tone-text">{code}</code>
+              </div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
