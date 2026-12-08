@@ -16,7 +16,6 @@ export type Config = {
 
 export type Unit = {
   label: string;
-  conversion: (x: number) => number;
   precision: number;
 };
 
@@ -57,6 +56,7 @@ export type RawData = {
 type ExtendedOverlayToolB<T> = OverlayToolBox<T> & {
   type: "scalar" | "vector";
   dataType: FieldType;
+  unit: string;
   getScalarForOverlay: (λ: number, φ: number) => number | null;
 };
 
@@ -64,13 +64,12 @@ export type ExtendedOverlayToolBox =
   | (ExtendedOverlayToolB<number> & { type: "scalar" })
   | (ExtendedOverlayToolB<Vector> & { type: "vector" });
 
-export type ExtendedMarker = Marker & { type: FieldType } & (
+export type ExtendedMarker = Marker & { unit: string } & (
     | {
         isScalar: true;
-        type: "temperature";
         value: number;
       }
-    | { isScalar: false; type: "wind"; value: Vector | null }
+    | { isScalar: false; value: Vector | null }
   );
 
 // ******************
@@ -80,6 +79,7 @@ export type ExtendedMarker = Marker & { type: FieldType } & (
 export type CustomFile = {
   data: RawData;
   dataType: FieldType;
+  unit: string;
 };
 
 export type NetCDFDimension = {

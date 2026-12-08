@@ -89,7 +89,11 @@ export const UploadGRIBModal = ({
 
     if (!isValidRawData(data, fieldType)) throw new Error("Invalid file");
 
-    const customFile: CustomFile = { data, dataType: fieldType };
+    const customFile: CustomFile = {
+      data,
+      dataType: fieldType,
+      unit: fieldType == "temperature" ? "°C" : "m/s",
+    };
     onSubmit(customFile);
 
     onClose();
@@ -174,7 +178,18 @@ export const UploadNetCDFModal = ({
       selectedTimeStep?.index,
     );
 
-    const customFile: CustomFile = { data: rawData, dataType: colorScale };
+    const selectedVariable = parsedNetCDF.metadata.variables.find(
+      (v) => v.name === variable,
+    );
+
+    if (!selectedVariable)
+      throw new Error("No corresponding variable found in the netCDF file.");
+
+    const customFile: CustomFile = {
+      data: rawData,
+      dataType: colorScale,
+      unit: selectedVariable.unit,
+    };
 
     onSubmit(customFile);
     onClose();

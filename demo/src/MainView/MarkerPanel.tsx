@@ -19,7 +19,7 @@ function formatCoordinates(λ: number, φ: number) {
 
 /** Returns a human readable string for the provided scalar in the given units. */
 function formatScalar(value: number, unit: Unit) {
-  return unit.conversion(value).toFixed(unit.precision);
+  return value.toFixed(unit.precision);
 }
 
 /**
@@ -43,7 +43,7 @@ const MarkerPanel = ({ marker, removeMarker }: MarkerPanelProps) => {
     return;
   }
 
-  const unit = getUnit(marker.type);
+  const unit = getUnit(marker.unit);
 
   return (
     <div className="marker-panel">

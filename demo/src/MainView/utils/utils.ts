@@ -41,10 +41,10 @@ export function getMarkerData(
   return {
     lon: λ,
     lat: φ,
+    unit: overlayToolBox.unit,
     ...(dataType === "temperature"
       ? {
           isScalar: true,
-          type: dataType,
           value: getScalarForOverlay(λ, φ) || 0,
         }
       : {
