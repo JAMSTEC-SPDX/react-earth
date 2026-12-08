@@ -56,7 +56,6 @@ export type RawData = {
 
 type ExtendedOverlayToolB<T> = OverlayToolBox<T> & {
   type: "scalar" | "vector";
-  dataType: FieldType;
   unit: string;
   getScalarForOverlay: (λ: number, φ: number) => number | null;
 };
@@ -67,10 +66,10 @@ export type ExtendedOverlayToolBox =
 
 export type ExtendedMarker = Marker & { unit: string } & (
     | {
-        isScalar: true;
+        type: "scalar";
         value: number;
       }
-    | { isScalar: false; value: Vector | null }
+    | { type: "vector"; value: Vector | null }
   );
 
 // ******************
@@ -79,7 +78,6 @@ export type ExtendedMarker = Marker & { unit: string } & (
 
 export type CustomFile = {
   data: RawData;
-  dataType: FieldType;
   unit: string;
   colorScaleTheme: ColorScaleTheme;
 };

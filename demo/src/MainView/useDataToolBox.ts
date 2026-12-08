@@ -25,11 +25,7 @@ import type {
   FieldType,
   RawData,
 } from "./types";
-import {
-  getColorScale,
-  getColorScaleBounds,
-  isScalar,
-} from "./utils/fieldTypes";
+import { getColorScale } from "./utils/fieldTypes";
 import { isValue, magnitude } from "./utils/maths";
 
 function interpolateVectorField(json: RawData) {
@@ -57,14 +53,10 @@ function interpolateVectorField(json: RawData) {
 // * parseRawData           *
 // **************************
 
-function parseRawData(
-  json: RawData,
-  fieldType: FieldType,
-  unit: string,
-): ExtendedOverlayToolBox {
+function parseRawData(json: RawData, unit: string): ExtendedOverlayToolBox {
   const grid = json[0].header;
 
-  if (isScalar(fieldType)) {
+  if (json.length == 1) {
     const data = Float32Array.from(json[0].data, (value) =>
       value === null ? NaN : value,
     );
@@ -77,13 +69,13 @@ function parseRawData(
       type: "scalar",
       grid,
       unit,
-      dataType: fieldType,
       overlayData: data,
       getScalarForOverlay: (λ: number, φ: number) => interpolate(λ, φ),
       interpolate,
     };
   }
 
+  if (json.length == 0) throw new Error("Empty data");
   if (json.length < 2) throw new Error("Vector data should have 2 components");
 
   const uData = json[0].data;
@@ -106,7 +98,6 @@ function parseRawData(
     type: "vector",
     grid,
     unit,
-    dataType: fieldType,
     overlayData,
     getScalarForOverlay: (λ: number, φ: number) => {
       const value = interpolate(λ, φ);
@@ -137,14 +128,14 @@ export default function useDataToolBox(
     async (param: FieldType | "custom_dataset", customFile?: CustomFile) => {
       let overlayData: ExtendedOverlayToolBox | null = null;
       let colorScaleTheme: ColorScaleTheme = "blue-green";
+      let colorScaleBounds: ColorScaleBounds = {
+        lowerBound: 0,
+        upperBound: 10,
+      };
 
       if (param === "custom_dataset") {
         if (customFile) {
-          overlayData = parseRawData(
-            customFile.data,
-            customFile.dataType,
-            customFile.unit,
-          );
+          overlayData = parseRawData(customFile.data, customFile.unit);
           colorScaleTheme = customFile.colorScaleTheme;
         }
       } else {
@@ -158,7 +149,12 @@ export default function useDataToolBox(
           const unit = param == "temperature" ? "°C" : "m/s";
 
           colorScaleTheme = param == "temperature" ? "blue-red" : "blue-green";
-          overlayData = parseRawData(rawData, param, unit);
+          colorScaleBounds =
+            param == "temperature"
+              ? { lowerBound: -5, upperBound: 5 }
+              : { lowerBound: 0, upperBound: 3 };
+
+          overlayData = parseRawData(rawData, unit);
         } catch (e) {
           console.error(e);
         }
@@ -166,20 +162,14 @@ export default function useDataToolBox(
 
       overlayToolBoxRef.current = overlayData;
 
-      const dataType =
-        param === "custom_dataset" ? customFile?.dataType : param;
-
       streamInterpolateRef.current =
         overlayData?.type == "vector"
           ? (overlayData.interpolate as VectorInterpolate)
           : null;
 
-      if (param !== "invalid_dataset" && dataType) {
-        setColorScaleTheme(colorScaleTheme);
-        const newColorScaleBounds = getColorScaleBounds(dataType);
-        setColorScaleBounds(newColorScaleBounds);
-        setGetColor(() => getColorScale(colorScaleTheme, newColorScaleBounds));
-      }
+      setColorScaleTheme(colorScaleTheme);
+      setColorScaleBounds(colorScaleBounds);
+      setGetColor(() => getColorScale(colorScaleTheme, colorScaleBounds));
 
       setError(overlayData === null);
 

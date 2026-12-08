@@ -20,17 +20,6 @@ export function isScalar(fieldType: FieldType) {
   }
 }
 
-export function getColorScaleBounds(fieldType: FieldType) {
-  switch (fieldType) {
-    case "wind":
-      return { lowerBound: WIND_LOWER_BOUND, upperBound: WIND_UPPER_BOUND };
-    case "temperature":
-      return { lowerBound: TEMP_LOWER_BOUND, upperBound: TEMP_UPPER_BOUND };
-    default:
-      throw new Error(`Field type ${fieldType} not handled`);
-  }
-}
-
 export function getColorScale(
   colorScaleTheme: ColorScaleTheme,
   colorScaleBounds: ColorScaleBounds,
@@ -74,12 +63,10 @@ export function getUnit(unit: string): Unit {
 }
 
 // **************
-// * WIND       *
+// * blue-green *
 // **************
 
 // blue -> green -> yellow -> pink
-const WIND_LOWER_BOUND = 0;
-const WIND_UPPER_BOUND = 3;
 
 const getWindColorScale = ({
   lowerBound,
@@ -102,12 +89,10 @@ const getWindColorScale = ({
 ];
 
 // ***************
-// * Temperature *
+// * blue-red *
 // ***************
 
 // white -> cyan blue -> electric blue -> black -> red -> yellow -> white
-const TEMP_LOWER_BOUND = -5;
-const TEMP_UPPER_BOUND = 5;
 
 const getTemperatureColorScale = ({
   lowerBound,
