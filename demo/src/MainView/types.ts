@@ -1,5 +1,6 @@
 import type NetCDF4 from "@earthyscience/netcdf4-wasm";
 import type {
+  ColorScaleTheme,
   GridParams,
   Marker,
   OverlayToolBox,
@@ -80,6 +81,7 @@ export type CustomFile = {
   data: RawData;
   dataType: FieldType;
   unit: string;
+  colorScaleTheme: ColorScaleTheme;
 };
 
 export type NetCDFDimension = {

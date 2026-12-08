@@ -6,26 +6,26 @@ import {
   useEffect,
 } from "react";
 
-import type { ColorScaleBounds } from "@jamstec-spdx/react-earth";
+import type {
+  ColorScaleBounds,
+  ColorScaleTheme,
+} from "@jamstec-spdx/react-earth";
 
-import type { ColorScaleBoundsInput, FieldType } from "./types";
+import type { ColorScaleBoundsInput } from "./types";
 import { getColorScale, getUnit } from "./utils/fieldTypes";
 import { roundToDecimal, linearInterpolate } from "./utils/maths";
 import { colorScaleBoundToInputs, useDebounceFunc } from "./utils/utils";
 
 type ColorScaleProps = {
   unit: string;
-  fieldType: FieldType;
+  colorScaleTheme: ColorScaleTheme;
   colorScaleBounds: ColorScaleBounds;
-  updateColorScale: (
-    fieldType: FieldType,
-    newColorScaleBounds: ColorScaleBounds,
-  ) => void;
+  updateColorScale: (newColorScaleBounds: ColorScaleBounds) => void;
 };
 
 const ColorScale = ({
   unit,
-  fieldType,
+  colorScaleTheme,
   colorScaleBounds,
   updateColorScale,
 }: ColorScaleProps) => {
@@ -40,13 +40,13 @@ const ColorScale = ({
       const lower = parseFloat(newColorScaleBound.lowerBound);
       const upper = parseFloat(newColorScaleBound.upperBound);
       if (!Number.isNaN(lower) && !Number.isNaN(upper)) {
-        updateColorScale(fieldType, {
+        updateColorScale({
           lowerBound: roundToDecimal(lower),
           upperBound: roundToDecimal(upper),
         });
       }
     },
-    [updateColorScale, fieldType],
+    [updateColorScale],
   );
   useDebounceFunc(tmpColorScaleBounds, debouncedUpdate, 500);
 
@@ -74,7 +74,7 @@ const ColorScale = ({
     const ctx = colorBar.getContext("2d");
     if (!ctx) return;
 
-    const getColor = getColorScale(fieldType, colorScaleBounds);
+    const getColor = getColorScale(colorScaleTheme, colorScaleBounds);
     const { lowerBound, upperBound } = colorScaleBounds;
 
     // redraw the color scale (use canvas internal width & height)
@@ -85,7 +85,7 @@ const ColorScale = ({
       ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
       ctx.fillRect(i, 0, 1, colorBar.height);
     }
-  }, [colorScaleBounds, fieldType]);
+  }, [colorScaleBounds, colorScaleTheme]);
 
   return (
     <div ref={colorScaleRow} className="setting-row">

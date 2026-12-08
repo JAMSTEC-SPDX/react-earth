@@ -1,5 +1,6 @@
 import {
   getSegmentedColorScaleFunction,
+  type ColorScaleTheme,
   type ColorScaleBounds,
   type ColorSegment,
   type RGBAColor,
@@ -31,21 +32,21 @@ export function getColorScaleBounds(fieldType: FieldType) {
 }
 
 export function getColorScale(
-  fieldType: FieldType,
+  colorScaleTheme: ColorScaleTheme,
   colorScaleBounds: ColorScaleBounds,
 ): (value: number) => RGBAColor {
   let colorSegments: ColorSegment[];
-  switch (fieldType) {
-    case "wind": {
+  switch (colorScaleTheme) {
+    case "blue-green": {
       colorSegments = getWindColorScale(colorScaleBounds);
       break;
     }
-    case "temperature": {
+    case "blue-red": {
       colorSegments = getTemperatureColorScale(colorScaleBounds);
       break;
     }
     default:
-      throw new Error(`Field type ${fieldType} not handled`);
+      throw new Error(`Theme ${colorScaleTheme} not handled`);
   }
 
   return getSegmentedColorScaleFunction(colorSegments);

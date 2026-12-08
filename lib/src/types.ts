@@ -20,6 +20,9 @@ export type Marker = {
   lon: number;
 };
 
+// default color scale theme
+export type ColorScaleTheme = "blue-green" | "blue-red";
+
 export type ColorScaleBounds = {
   lowerBound: number;
   upperBound: number;

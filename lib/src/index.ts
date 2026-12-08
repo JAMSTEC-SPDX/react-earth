@@ -11,6 +11,7 @@ export { default as GlobeController } from "./GlobeController";
 
 export type {
   CoastlinesByLOD,
+  ColorScaleTheme,
   ColorScaleBounds,
   GetColorFunc,
   GridParams,
