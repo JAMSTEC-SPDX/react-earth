@@ -93,6 +93,7 @@ export const UploadGRIBModal = ({
       data,
       dataType: fieldType,
       unit: fieldType == "temperature" ? "°C" : "m/s",
+      colorScaleTheme: fieldType == "temperature" ? "blue-red" : "blue-green",
     };
     onSubmit(customFile);
 
@@ -189,6 +190,7 @@ export const UploadNetCDFModal = ({
       data: rawData,
       dataType: colorScale,
       unit: selectedVariable.unit,
+      colorScaleTheme: colorScale == "temperature" ? "blue-red" : "blue-green",
     };
 
     onSubmit(customFile);

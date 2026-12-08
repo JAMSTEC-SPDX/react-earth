@@ -13,6 +13,7 @@ import {
   getScalarValue,
   getVectorValue,
   interpolateField,
+  type ColorScaleTheme,
   type ColorScaleBounds,
   type GetColorFunc,
   type VectorInterpolate,
@@ -120,6 +121,7 @@ function parseRawData(
 // **************************
 
 export default function useDataToolBox(
+  setColorScaleTheme: Dispatch<SetStateAction<ColorScaleTheme>>,
   setColorScaleBounds: Dispatch<SetStateAction<ColorScaleBounds>>,
   setGetColor: Dispatch<SetStateAction<GetColorFunc>>,
 ) {
@@ -134,6 +136,7 @@ export default function useDataToolBox(
   const updateData = useCallback(
     async (param: FieldType | "custom_dataset", customFile?: CustomFile) => {
       let overlayData: ExtendedOverlayToolBox | null = null;
+      let colorScaleTheme: ColorScaleTheme = "blue-green";
 
       if (param === "custom_dataset") {
         if (customFile) {
@@ -142,6 +145,7 @@ export default function useDataToolBox(
             customFile.dataType,
             customFile.unit,
           );
+          colorScaleTheme = customFile.colorScaleTheme;
         }
       } else {
         try {
@@ -153,6 +157,7 @@ export default function useDataToolBox(
 
           const unit = param == "temperature" ? "°C" : "m/s";
 
+          colorScaleTheme = param == "temperature" ? "blue-red" : "blue-green";
           overlayData = parseRawData(rawData, param, unit);
         } catch (e) {
           console.error(e);
@@ -169,10 +174,11 @@ export default function useDataToolBox(
           ? (overlayData.interpolate as VectorInterpolate)
           : null;
 
-      if (dataType) {
+      if (param !== "invalid_dataset" && dataType) {
+        setColorScaleTheme(colorScaleTheme);
         const newColorScaleBounds = getColorScaleBounds(dataType);
         setColorScaleBounds(newColorScaleBounds);
-        setGetColor(() => getColorScale(dataType, newColorScaleBounds));
+        setGetColor(() => getColorScale(colorScaleTheme, newColorScaleBounds));
       }
 
       setError(overlayData === null);
@@ -180,7 +186,7 @@ export default function useDataToolBox(
       setOverlayVersion((prev) => prev + 1);
       setStreamVersion((prev) => prev + 1);
     },
-    [setColorScaleBounds, setGetColor],
+    [setColorScaleTheme, setColorScaleBounds, setGetColor],
   );
 
   return useMemo(

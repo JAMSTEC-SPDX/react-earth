@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import type { ColorScaleBounds } from "@jamstec-spdx/react-earth";
+import type { ColorScaleTheme } from "@jamstec-spdx/react-earth/src/types";
 import { useNavigate } from "react-router-dom";
 
 import ColorScale from "./ColorScale";
@@ -55,6 +56,7 @@ const MenuRow = <T extends string>({
 type EarthMenuProps = {
   config: Config;
   validConfig: boolean;
+  colorScaleTheme: ColorScaleTheme;
   colorScaleBounds: ColorScaleBounds;
   isSecondary: boolean;
   customFile?: CustomFile;
@@ -64,15 +66,13 @@ type EarthMenuProps = {
     param: FieldType | "custom_dataset",
     customFile?: CustomFile,
   ) => Promise<void>;
-  updateColorScale: (
-    fieldType: FieldType,
-    newColorScaleBounds: ColorScaleBounds,
-  ) => void;
+  updateColorScale: (newColorScaleBounds: ColorScaleBounds) => void;
 };
 
 const EarthMenu = ({
   config,
   validConfig,
+  colorScaleTheme,
   colorScaleBounds,
   isSecondary = false,
   customFile,
@@ -102,12 +102,6 @@ const EarthMenu = ({
     () => (!isSecondary ? "param1" : "param2"),
     [isSecondary],
   );
-
-  const fieldType = useMemo(() => {
-    const param = config[paramKey];
-    if (param === "custom_dataset") return customFile?.dataType ?? "wind";
-    return param;
-  }, [paramKey, config, customFile]);
 
   const unit = useMemo(() => {
     const param = config[paramKey];
@@ -194,10 +188,10 @@ const EarthMenu = ({
             updateData(option, customFile);
           }}
         />
-        {fieldType !== "invalid_dataset" && validConfig && (
+        {config[paramKey] !== "invalid_dataset" && validConfig && (
           <ColorScale
             unit={unit}
-            fieldType={fieldType}
+            colorScaleTheme={colorScaleTheme}
             colorScaleBounds={colorScaleBounds}
             updateColorScale={updateColorScale}
           />

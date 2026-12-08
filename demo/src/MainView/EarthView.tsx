@@ -10,6 +10,7 @@ import {
 import Earth, {
   GlobeController,
   type CoastlinesByLOD,
+  type ColorScaleTheme,
   type ColorScaleBounds,
   type GetColorFunc,
 } from "@jamstec-spdx/react-earth";
@@ -17,7 +18,7 @@ import "@jamstec-spdx/react-earth/dist/index.css";
 
 import EarthMenu from "./EarthMenu";
 import MarkerPanel from "./MarkerPanel";
-import type { Config, CustomFile, ExtendedMarker, FieldType } from "./types";
+import type { Config, CustomFile, ExtendedMarker } from "./types";
 import useDataToolBox from "./useDataToolBox";
 import { getColorScale } from "./utils/fieldTypes";
 import { getMarkerData } from "./utils/utils";
@@ -46,12 +47,14 @@ const EarthView = ({
 }: EarthViewProps) => {
   const [customFile, setCustomFile] = useState<CustomFile>();
 
+  const [colorScaleTheme, setColorScaleTheme] =
+    useState<ColorScaleTheme>("blue-green");
   const [colorScaleBounds, setColorScaleBounds] = useState<ColorScaleBounds>({
     lowerBound: 0,
     upperBound: 1,
   });
   const [getColor, setGetColor] = useState<GetColorFunc>(() =>
-    getColorScale("wind", colorScaleBounds),
+    getColorScale(colorScaleTheme, colorScaleBounds),
   );
 
   const param = useMemo(() => {
@@ -68,7 +71,7 @@ const EarthView = ({
     streamInterpolateRef,
     error,
     updateData,
-  } = useDataToolBox(setColorScaleBounds, setGetColor);
+  } = useDataToolBox(setColorScaleTheme, setColorScaleBounds, setGetColor);
 
   useEffect(() => {
     updateData(param);
@@ -76,11 +79,11 @@ const EarthView = ({
   }, []);
 
   const updateColorScale = useCallback(
-    (fieldType: FieldType, newColorScaleBounds: ColorScaleBounds) => {
+    (newColorScaleBounds: ColorScaleBounds) => {
       setColorScaleBounds(newColorScaleBounds);
-      setGetColor(() => getColorScale(fieldType, newColorScaleBounds));
+      setGetColor(() => getColorScale(colorScaleTheme, newColorScaleBounds));
     },
-    [],
+    [colorScaleTheme],
   );
 
   // ********************
@@ -136,6 +139,7 @@ const EarthView = ({
           config={config}
           setConfig={setConfig}
           validConfig={!error}
+          colorScaleTheme={colorScaleTheme}
           colorScaleBounds={colorScaleBounds}
           isSecondary={isSecondary}
           updateData={updateData}
