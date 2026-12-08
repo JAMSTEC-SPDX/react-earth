@@ -85,7 +85,9 @@ const EarthMenu = ({
 
   const [open, setOpen] = useState(false);
 
-  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [uploadError, setUploadError] = useState<"GRIB" | "netCDF" | null>(
+    null,
+  );
   const inputRef = useRef<HTMLInputElement | null>(null);
   const tmpCustomFileRef = useRef<File | null>(null);
 
@@ -135,26 +137,26 @@ const EarthMenu = ({
 
     const extension = file.name.split(".").pop()?.toLowerCase();
 
-    try {
-      switch (extension) {
-        case "nc": {
+    switch (extension) {
+      case "nc": {
+        try {
           const parsed = await readNetCDF(file);
           setParsedNetCDF(parsed);
           setShowUploadNetCDFModal(true);
-          break;
+        } catch (error) {
+          console.error("File loading error:", error);
+          setUploadError("netCDF");
         }
-
-        case "json": {
-          setShowUploadGRIBModal(true);
-          break;
-        }
-
-        default:
-          throw new Error(`Unsupported file format: .${extension}`);
+        break;
       }
-    } catch (error) {
-      console.error("File loading error:", error);
-      setShowErrorModal(true);
+
+      case "json": {
+        setShowUploadGRIBModal(true);
+        break;
+      }
+
+      default:
+        throw new Error(`Unsupported file format: .${extension}`);
     }
 
     // Reset input to allow selecting the same file again
@@ -162,14 +164,9 @@ const EarthMenu = ({
   };
 
   const handleCustomFileUpload = async (customFile: CustomFile) => {
-    try {
-      uploadCustomFile(customFile);
-      setConfig((prev) => ({ ...prev, [paramKey]: "custom_dataset" }));
-      updateData("custom_dataset", customFile);
-    } catch (e) {
-      console.error(e);
-      setShowErrorModal(true);
-    }
+    uploadCustomFile(customFile);
+    setConfig((prev) => ({ ...prev, [paramKey]: "custom_dataset" }));
+    updateData("custom_dataset", customFile);
   };
 
   return (
@@ -265,6 +262,9 @@ const EarthMenu = ({
           }}
           onSubmit={handleCustomFileUpload}
           tmpCustomFileRef={tmpCustomFileRef}
+          showErrorModal={() => {
+            setUploadError("GRIB");
+          }}
         />
       )}
 
@@ -277,11 +277,14 @@ const EarthMenu = ({
           }}
           onSubmit={handleCustomFileUpload}
           parsedNetCDF={parsedNetCDF}
+          showErrorModal={() => {
+            setUploadError("netCDF");
+          }}
         />
       )}
 
-      {showErrorModal && (
-        <ErrorModal onClose={() => setShowErrorModal(false)} />
+      {uploadError && (
+        <ErrorModal error={uploadError} onClose={() => setUploadError(null)} />
       )}
     </>
   );
